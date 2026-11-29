@@ -12,45 +12,444 @@ open scoped Classical
 
 abbrev Pos := ℕ × ℕ
 
+
 def block (k : ℕ) (p : Pos) : Pos := (p.1/k,p.2/k)
 def fiber (G : Finset Pos) (k : ℕ) (c : Pos) := G.filter (fun p => block k p = c)
 def occupied (G : Finset Pos) (k : ℕ) := G.image (block k)
 def good (G : Finset Pos) (k r : ℕ) := (occupied G k).filter (fun c => r ≤ (fiber G k c).card)
 
-end Erdos101OrderedGrid
 
-noncomputable section
-namespace Erdos101Parabola
-open EuclideanGeometry Erdos101OrderedGrid
-open scoped Classical
-end Erdos101Parabola
-end
 
-/-
-# A bound on the number of partners of one external secant center
 
-Three noncollinear target endpoints suffice. The proof works over every
-field, including the complex field used for generic samples on a curve.
--/
 
-noncomputable section
 
-namespace Erdos101SecantFibers
 
-open MvPolynomial
-open scoped Classical
 
-variable {k : Type*} [Field k]
 
-end Erdos101SecantFibers
-end
 
-noncomputable section
 
-namespace Erdos101SecantSamples
 
-open EuclideanGeometry Erdos101OrderedGrid
-open scoped Classical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 private lemma line_card (S : Finset ℝ²) (hcap : NonCollinearFor 5 (S : Set ℝ²)) (a b : ℝ²) :
     (S.filter (fun p => p ∈ line[ℝ,a,b])).card ≤ 4 := by
   by_contra! h
@@ -122,22 +521,86 @@ theorem frame_with_first (E : Finset ι) (S : Finset ℝ²) (left right : ι →
   exact ⟨b,hb,c,hc,d,hd,abc,make ha hb hab (off' (a,b) (by simp [P])),
     make ha hc hac (off' (a,c) (by simp [P])),make hb hc hbc (off' (b,c) (by simp [P]))⟩
 
+
+
+
+
+
+
+
+
+
 abbrev Poly := MvPolynomial (Fin 2) ℝ
+
+
+
+
 private def coord := WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)
 
-end Erdos101SecantSamples
-end
 
-/- Finite derivative-sign tests for comparing the endpoints of algebraic
-secant correspondences. The univariate facts are Thom's lemma and the
-order on Thom encodings. They apply to different specialized polynomials
-of the same bounded degree. -/
 
-noncomputable section
-namespace Erdos101SecantOrder
 
-open Polynomial Set
-open scoped Classical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /-- The i-th formal derivative, starting with the polynomial itself. -/
 def diff : ℕ → ℝ[X] → ℝ[X]
@@ -147,50 +610,391 @@ def diff : ℕ → ℝ[X] → ℝ[X]
 def code (d : ℕ) (f : ℝ[X]) (x : ℝ) (i : Fin (d+1)) : SignType :=
   SignType.sign ((diff i.val f).eval x)
 
+
+
+
+
+
+
 private lemma combine {d : ℕ} {f g : ℝ[X]} {x y : ℝ}
     (h : SignType.sign (f.eval x) = SignType.sign (g.eval y))
     (t : code d f.derivative x = code d g.derivative y) : code (d+1) f x = code (d+1) g y := by
   funext i; refine Fin.cases h (fun j => congrFun t j) i
 
-end Erdos101SecantOrder
-end
 
-/- For a fixed Thom encoding, a horizontal threshold on the roots of a
-polynomial relation pulls back to finitely many cuts on its input axis.
-These cut counts multiply when relations are composed. -/
 
-noncomputable section
-namespace Erdos101SecantCuts
 
-open Polynomial Set Erdos101SecantOrder
-open scoped Classical
 
-end Erdos101SecantCuts
-end
 
-/- A bounded number of one-dimensional cuts per threshold gives a linear
-bound for the number of occupied boxes of any ranked Cartesian grid. -/
 
-noncomputable section
-namespace Erdos101SecantBlocks
 
-open Erdos101SecantCuts Erdos101Parabola Erdos101OrderedGrid
-open scoped Classical
+private lemma sign_nonneg {x y : ℝ} (same : SignType.sign x = SignType.sign y) (hy : 0 ≤ y) : 0 ≤ x := by
+  by_contra! hx
+  exact (not_lt_of_ge hy) (sign_eq_neg_one_iff.mp (same.symm.trans (sign_neg hx)))
 
-end Erdos101SecantBlocks
-end
+private lemma sign_nonpos {x y : ℝ} (same : SignType.sign x = SignType.sign y) (hy : y ≤ 0) : x ≤ 0 := by
+  by_contra! hx
+  exact (not_lt_of_ge hy) (sign_eq_one_iff.mp (same.symm.trans (sign_pos hx)))
 
-/- Bivariate polynomial input for the cut estimate. The two degrees are
-bounded by the same integer. The resulting bound is uniform in the real
-coefficients of the polynomial and in the chosen threshold. -/
+private lemma directions {f : ℝ[X]} {a b : ℝ}
+    (constant : ∀ z ∈ Icc a b, SignType.sign (f.derivative.eval z) = SignType.sign (f.derivative.eval a)) :
+    (0 ≤ f.derivative.eval a → MonotoneOn f.eval (Icc a b)) ∧
+    (f.derivative.eval a ≤ 0 → AntitoneOn f.eval (Icc a b)) := by
+  constructor <;> intro h
+  · apply monotoneOn_of_deriv_nonneg (convex_Icc ..) f.continuous.continuousOn f.differentiable.differentiableOn
+    intro x hx; rw [f.deriv]; exact sign_nonneg (constant _ (interior_subset hx)) h
+  · apply antitoneOn_of_deriv_nonpos (convex_Icc ..) f.continuous.continuousOn f.differentiable.differentiableOn
+    intro x hx; rw [f.deriv]; exact sign_nonpos (constant _ (interior_subset hx)) h
 
-noncomputable section
-namespace Erdos101SecantPolynomials
+/-- Each complete sign condition on a polynomial and all its derivatives
+holds throughout the interval between any two points realizing it. -/
 
-open Polynomial Erdos101SecantOrder Erdos101SecantCuts
-open scoped Classical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 abbrev Bi := Polynomial (Polynomial ℝ)
+
+
 
 def evalAt (x y : ℝ) : Bi →+* ℝ := (evalRingHom y).comp (mapRingHom (evalRingHom x))
 
@@ -212,6 +1016,18 @@ lemma box_scalar (a : ℝ) : Box 0 (scalar a) := by
   refine ⟨by simp [scalar],?_⟩
   intro i; rw [scalar,coeff_C]; split <;> simp
 
+
+
+
+
+
+
+
+
+
+
+
+
 lemma Box.sub {P Q : Bi} {d : ℕ} (h : Box d P) (k : Box d Q) : Box d (P-Q) := by
   refine ⟨(natDegree_sub_le ..).trans (max_le h.1 k.1),?_⟩
   intro i; rw [coeff_sub]; exact (natDegree_sub_le ..).trans (max_le (h.2 i) (k.2 i))
@@ -221,18 +1037,69 @@ lemma Box.mul {P Q : Bi} {d e : ℕ} (h : Box d P) (k : Box e Q) : Box (d+e) (P*
   intro i; rw [coeff_mul]; apply Polynomial.natDegree_sum_le_of_forall_le
   intro u _; exact natDegree_mul_le.trans (Nat.add_le_add (h.2 u.1) (k.2 u.2))
 
-end Erdos101SecantPolynomials
-end
 
-/- Explicit equations for the three plane algebraic relations connecting
-two companion endpoints through a common pivot on a curve. Their degrees
-are bounded before specializing either external center. -/
 
-noncomputable section
-namespace Erdos101SecantCoordinates
 
-open Erdos101SecantPolynomials Polynomial
-open scoped Classical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+private lemma horizontal (P : Bi) {d : ℕ} (bd : ∀ n, (P.coeff n).natDegree ≤ d) (t : ℝ) :
+    (P.eval (C t)).natDegree ≤ d := by
+  rw [eval_eq_sum_range]; apply Polynomial.natDegree_sum_le_of_forall_le
+  intro i _; rw [← map_pow]; exact (natDegree_mul_C_le ..).trans (bd i)
+
+/-- Each fixed derivative-sign branch of a bivariate polynomial of bounded
+degree has a uniform number of input cuts at every output threshold. -/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 abbrev Point := ℝ × ℝ
 abbrev PlanePoly := MvPolynomial (Fin 2) ℝ
@@ -242,66 +1109,568 @@ def value (F : PlanePoly) (p : Point) := MvPolynomial.eval ![p.1,p.2] F
 def subst (F : PlanePoly) (d : ℕ) (A B D : Bi) : Bi :=
   ∑ m ∈ F.support, scalar (F.coeff m)*A^(m 0)*B^(m 1)*D^(d-(m 0+m 1))
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 private lemma scale {d : ℕ} {P : Bi} (bd : Box d P) (c : ℝ) : Box d (P*scalar c) := by
   simpa using bd.mul (box_scalar c)
 
 def pencil (F : PlanePoly) (d : ℕ) (p : Point) (s a : Bi) :=
   subst F d a (scalar p.2+s*(a-scalar p.1)) (scalar 1)
 
-end Erdos101SecantCoordinates
-end
 
-/- Endpoint pairs arising from two external centers and a shared point
-on a fixed real plane curve occupy only linearly many rank boxes. -/
 
-noncomputable section
-namespace Erdos101PairedSecants
 
-open Erdos101SecantOrder Erdos101SecantCuts Erdos101SecantPolynomials Erdos101SecantCoordinates
-open Erdos101SecantBlocks Erdos101Parabola Erdos101OrderedGrid
-open scoped Classical
 
-end Erdos101PairedSecants
-end
 
-/- One affine coordinate order suffices for every pair of external
-centers in a finite plane configuration. The shear preserves degree and
-all the actual secants that are counted. -/
+def Along (p w : Point) (s : ℝ) : Prop := w.2=p.2+s*(w.1-p.1)
 
-noncomputable section
-namespace Erdos101SecantShear
 
-open EuclideanGeometry MvPolynomial Erdos101SecantCoordinates Erdos101PairedSecants Erdos101Parabola Erdos101OrderedGrid
-open scoped Classical
 
-end Erdos101SecantShear
-end
 
-/- The common coordinate order converts a family of actual paired secants
-into a fixed sample of any prescribed size at least 25. The frame and witnesses below
-are stated in the original Euclidean coordinates. -/
 
-noncomputable section
-namespace Erdos101SecantFrame
 
-open EuclideanGeometry MvPolynomial Erdos101SecantCoordinates Erdos101SecantShear Erdos101PairedSecants
-open Erdos101Parabola Erdos101OrderedGrid Erdos101SecantSamples
-open scoped Classical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/-- A nonvertical line through p and w in these coordinates. -/
+def gradient (p w : Point) := (w.2-p.2)/(w.1-p.1)
+
+lemma through (p w : Point) (ne : w.1 ≠ p.1) : Along p w (gradient p w) := by
+  unfold Along gradient; field_simp [sub_ne_zero.mpr ne]; ring
+
+/-- A projected endpoint x at which the original polynomial does not
+contain the entire vertical line. -/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 abbrev Pair := ℝ² × ℝ²
 
-end Erdos101SecantFrame
-end
 
-/- Selecting distinct curve points on actual four-point lines produces
-matchings from each external center. The common pivots on the line of
-two centers are removed using the original no-five assumption. -/
 
-noncomputable section
-namespace Erdos101SecantPencils
 
-open EuclideanGeometry MvPolynomial Erdos101SecantCoordinates Erdos101SecantFrame
-open scoped Classical
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def pivots (e : Pair) (D : ℝ² → Finset ℝ²) := (D e.1 ∩ D e.2).filter (fun w => w ∉ line[ℝ,e.1,e.2])
+
+
+
+
 
 def Realized (S : Finset ℝ²) (F : PlanePoly) (e v : Pair) : Prop :=
   eval (fun i => v.1 i) F=0 ∧ eval (fun i => v.2 i) F=0 ∧
@@ -310,11 +1679,64 @@ def Realized (S : Finset ℝ²) (F : PlanePoly) (e v : Pair) : Prop :=
     line[ℝ,e.1,v.1] ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
     line[ℝ,e.2,v.2] ∈ linesWithPointsFor 4 (S : Set ℝ²)
 
-end Erdos101SecantPencils
-end
-namespace Erdos101SecantComponents
-open EuclideanGeometry MvPolynomial
-open scoped Classical Pointwise
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 lemma irreducible_degree_pos {F : MvPolynomial (Fin 2) ℝ} (h : Irreducible F) :
     0 < F.totalDegree := by
@@ -619,15 +2041,15 @@ theorem card_common_zeros_le (S : Finset ℝ²) (F G : MvPolynomial (Fin 2) ℝ)
 end Erdos101CurveIntersections
 end
 
-/-
-# Chords under a projectivity
 
-If M is the inverse matrix of a projectivity and Y=(x,y,1), then
-Y × M Y is a triple of quadratics. For a pencil with center a, the conic
-a·(Y × M Y)=0 contains the intersection of a line of the pencil with its
-image. A fixed irreducible nonlinear curve can share more than 2 deg F
-such intersections for centers on at most one line.
--/
+
+
+
+
+
+
+
+
 
 noncomputable section
 
@@ -769,9 +2191,9 @@ theorem line_pair_bound (S : Finset ℝ²) (hcap : NonCollinearFor 5 (S : Set �
   interval_cases k : T.card <;> decide
 end Erdos101HarmonicAxes
 
-/- A fixed projective correspondence admits only boundedly many external
-centers realizing a large matched sample on a curve of arbitrary degree.
-The proof counts exceptional anchors separately on each irreducible factor. -/
+
+
+
 
 noncomputable section
 namespace Erdos101ProjectiveSecantCap
@@ -853,9 +2275,9 @@ theorem centers_bound (S A U : Finset ℝ²) (anchors : A ⊆ S) (centers : U �
 end Erdos101ProjectiveSecantCap
 end
 
-/- Once one projective matrix carries each partner back to its first
-center and each target anchor back to its matched source anchor, there
-are only boundedly many original first centers. -/
+
+
+
 
 noncomputable section
 namespace Erdos101MatchedProjectivity
@@ -951,10 +2373,10 @@ theorem matched_bound (S U : Finset ℝ²) (sub : U ⊆ S) (cap : NonCollinearFo
 end Erdos101MatchedProjectivity
 end
 
-/- Detecting a generic center in a sequence of finite plane configurations.
-If the centers in the n-th configuration escape every nonzero polynomial
-of degree at most n, one ultrafilter simultaneously avoids every varying
-polynomial test of bounded degree. -/
+
+
+
+
 
 noncomputable section
 namespace Erdos101GenericCenters
@@ -1140,16 +2562,16 @@ theorem transfer_curve {β : Type*} (u : Ultrafilter β) (index : β → ℕ)
 end Erdos101GenericCenters
 end
 
-/-
-# Four projective pencils in characteristic zero
 
-In a projective frame the four pencils have parameters x, y, y/x and
-(y−1)/(x−1). On a two-dimensional algebraic correspondence, a target
-parameter algebraic over the corresponding source parameter is constant
-along that pencil. The four resulting identities determine both target
-coordinates. This is the function-field calculation for the finite
-anchor argument in the external-secant case of Erdős 101.
--/
+
+
+
+
+
+
+
+
+
 
 noncomputable section
 
@@ -1342,9 +2764,9 @@ theorem four_curve_pencils [CharZero K] (Dx Dy : Derivation k K K) (x y u v : K)
 end Erdos101FourPencils
 end
 
-/- Coordinate derivations at a generic external center. A transcendence
-basis supplies the formal partial derivatives, including in an arbitrary
-characteristic-zero extension field. -/
+
+
+
 
 noncomputable section
 namespace Erdos101GenericPencils
@@ -1408,9 +2830,9 @@ theorem coordinate_partials {k K : Type*} [Field k] [Field K] [Algebra k K] [Cha
 end Erdos101GenericPencils
 end
 
-/- Projective changes of coordinates preserve a generic plane point over
-a coefficient field. A nonzero homogeneous linear form cannot vanish on
-the affine lift of that point. -/
+
+
+
 
 noncomputable section
 namespace Erdos101ProjectiveChart
@@ -1523,9 +2945,9 @@ theorem independent_chart (M N : Mat k) (inverse : N*M=1) {x : Fin 2 → K} (hx 
 end Erdos101ProjectiveChart
 end
 
-/- If a point of a plane curve is on a line defined over the algebraic
-closure of the coefficient field, its coordinates are algebraic unless the
-whole line belongs to the curve. A second, external point rules this out. -/
+
+
+
 
 noncomputable section
 namespace Erdos101AlgebraicLine
@@ -1629,9 +3051,9 @@ theorem on_algebraic_line {F : MvPolynomial (Fin 2) k} {w q : Fin 2 → K}
 end Erdos101AlgebraicLine
 end
 
-/- A curve pivot transfers transcendence of a pencil parameter to the
-partner pencil. Finiteness of a line section rules out both poles and
-algebraic target directions. -/
+
+
+
 
 noncomputable section
 namespace Erdos101PencilParameters
@@ -1738,8 +3160,8 @@ theorem target (A B : Vec k) {F : MvPolynomial (Fin 2) k} {q w : Fin 2 → K}
 end Erdos101PencilParameters
 end
 
-/- Four matched curve pivots determine the image of a generic pair of
-centers, in separate source and target projective frames. -/
+
+
 
 noncomputable section
 namespace Erdos101NormalizedSecants
@@ -1872,9 +3294,9 @@ theorem rigid [CharZero K] (M N V Z : Mat k) (mi : M*N=1) (im : N*M=1) (vi : V*Z
 end Erdos101NormalizedSecants
 end
 
-/- Explicit projective coordinates for four real points in general position.
-The three side equations of the first triangle are scaled to take value one
-at the fourth point. -/
+
+
+
 
 noncomputable section
 namespace Erdos101SecantFrameCharts
@@ -1959,8 +3381,8 @@ theorem chart (a b c e : ℝ²) (abc : ¬ Collinear ℝ ({a,b,c} : Set ℝ²))
 end Erdos101SecantFrameCharts
 end
 
-/- Two projective maps agreeing at a generic plane point agree at every
-point. This lets different four-point subframes share one matrix. -/
+
+
 
 noncomputable section
 namespace Erdos101ProjectiveAgreement
@@ -1971,6 +3393,9 @@ open scoped Classical Matrix
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
 def Parallel (x y : Vec K) : Prop := ∀ i j, x i*y j=x j*y i
+
+
+
 
 lemma scalar_of_parallel {x y : Vec K} (h : Parallel x y) (hy : y ≠ 0) : ∃ s : K, x=s • y := by
   obtain ⟨j,hj⟩ : ∃ j, y j ≠ 0 := by by_contra! no; exact hy (funext no)
@@ -2048,8 +3473,8 @@ theorem transfer_anchor {p q x y : Fin 2 → K} (generic : AlgebraicIndependent 
 end Erdos101ProjectiveAgreement
 end
 
-/- Passage of finite projective frames and proper secant pivots to
-the field of germs of real plane configurations. -/
+
+
 
 noncomputable section
 namespace Erdos101SecantLimits
@@ -2151,8 +3576,8 @@ theorem pivot_direction (u : Ultrafilter β) (J : β → ℕ) (M : ℕ → Mat �
 end Erdos101SecantLimits
 end
 
-/- Choosing compatible ordinary projective charts through any
-designated pair of a finite matching. -/
+
+
 
 noncomputable section
 namespace Erdos101MatchedFrames
@@ -2208,8 +3633,8 @@ theorem Frame.anchor (f : Frame) (i : Fin 4) :
 end Erdos101MatchedFrames
 end
 
-/- A matched frame of four real secants and an algebraically generic
-first center determine a common projective map in the limiting fields. -/
+
+
 
 noncomputable section
 namespace Erdos101FrameGerms
@@ -2302,9 +3727,9 @@ theorem common_anchor (u : Ultrafilter β) (J : β → ℕ) (f b : ℕ → Frame
 end Erdos101FrameGerms
 end
 
-/- All first centers realizing a sufficiently large fixed matching lie
-on one curve of uniformly bounded degree. The degree depends only on
-the original curve degree and is obtained by compactness. -/
+
+
+
 
 noncomputable section
 namespace Erdos101FixedSecantLocus
@@ -2413,13 +3838,41 @@ theorem uniform_locus (d : ℕ) : ∃ D : ℕ, ∀ A : Configuration d, ∃ F : 
   have outside := miss G (4*d*(4+2*d)) nonzero (fun n => (degree n).trans (size n))
   exact (Ultrafilter.eventually_not.mp outside) (belongs.mono (fun z h => hits (J z) (p z) h))
 
-end Erdos101FixedSecantLocus
-end
+/-- Quantitative density is inherited from the sampled first centers.
+The degree in the conclusion is independent of this density. -/
 
--- Adapter for step Erdos101.erdos_101.R1.H1.R1.H2.R1.H2.R1.H2 (transverse matchings).
--- It applies Erdos101FixedSecantLocus.uniform_locus from the merged proof of the parent step
--- Erdos101.erdos_101.R1.H1.R1.H2.R1.H2 (proofs/Erdos101.erdos_101.R1.H1.R1.H2.R1.H2.lean), copied above.
--- The cardinality bound on V and the transversality of the matching are not needed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H2_R1.H2 := by
   intro d
   obtain ⟨D, locus⟩ := Erdos101FixedSecantLocus.uniform_locus d
